@@ -1,0 +1,11 @@
+// What this site adds around the game: installing, inviting, and working offline
+{
+  const $ = (i) => document.getElementById(i), alone = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(e => console.info('Offline copy not set up:', e.message));
+  // invite: sends a link that opens the game with the room code filled in
+  const code = $('code'), inv = document.createElement('button'); inv.type = 'button'; inv.className = 'ghost'; inv.id = 'invite'; inv.textContent = 'Invite'; code.after(inv);
+  inv.onclick = async () => { const c = $('codet').textContent, url = location.origin + location.pathname + '#' + c, text = `Join my Realstrike room. Code: ${c}`; try { if (navigator.share) await navigator.share({ title: 'Realstrike', text, url }); else { await navigator.clipboard.writeText(url); inv.textContent = 'Link copied'; setTimeout(() => inv.textContent = 'Invite', 1600); } } catch (e) { if (e.name !== 'AbortError') prompt('Copy this link', url); } };
+  // install button on the log in screen, only where the browser can really install
+  let ask = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (!alone) put(); }); addEventListener('appinstalled', () => { const b = $('getapp'); if (b) b.remove(); });
+  const put = () => { if ($('getapp')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'getapp'; b.className = 'gb'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.500l5 5 5-5M4 20.500h16"/></svg><span>Install the app</span>'; b.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; b.remove(); }; $('gmail').after(b); };
+}

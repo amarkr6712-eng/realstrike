@@ -78,6 +78,6 @@
   $('#ups').onclick = e => { const b = e.target.closest('button'); if (!b) return; const u = U[b.dataset.i], c = COST[u[2]]; if (!c || coins < c) { pop(b, 'no'); return; } coins -= c; u[2]++; bang(.09, 3000); roll(); ups(); $(`#ups [data-i="${b.dataset.i}"]`).focus(); }; ups();
 
   // ---------- get the app ----------
-  const HOW = [['Open the game in Chrome.', 'Tap the three dots at the top right.', 'Tap Add to Home screen, then Add.'], ['Open the game in Safari.', 'Tap the Share button.', 'Tap Add to Home Screen, then Add.']], osb = $$('#os button'), os = i => { osb.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); $('#do').innerHTML = HOW[i].map((x, j) => `<li style="--i:${j}">${x}</li>`).join(''); };
+  const HOW = [['Open this page in Chrome.', 'Tap Install the app below. No button? Tap the three dots, then Add to Home screen.', 'Open Realstrike from its icon and allow the camera.'], ['Open this page in Safari.', 'Tap the Share button, then Add to Home Screen.', 'Open Realstrike from its icon and allow the camera.']], osb = $$('#os button'), os = i => { osb.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); $('#do').innerHTML = HOW[i].map((x, j) => `<li style="--i:${j}">${x}</li>`).join(''); };
   osb.forEach((b, i) => b.onclick = () => os(i)); os(/iPhone|iPad/.test(navigator.userAgent) ? 1 : 0);
 }
