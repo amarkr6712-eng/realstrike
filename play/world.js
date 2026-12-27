@@ -182,7 +182,7 @@ function makeGun() {
         if (u > .68) { hand.lerpVectors(grab, rack, sm(.68, .77, u)); back = sm(.77, .83, u) * (1 - sm(.85, .87, u)); if (d.kind === 'bolt') back = sm(.76, .82, u) * (1 - sm(.84, .9, u)); if (u > .87) hand.lerp(rest, sm(.88, .98, u)); left.rotation.z = -.35 * sm(.68, .77, u) * (1 - sm(.88, .98, u)); } hand.z += u > .75 && u < .88 ? d.pull * back : 0; } }
     slide.position.z = d.pull * back; if (d.kind === 'bolt') slide.rotation.z = 0; if (d.kind === 'shells' && (u === null || u > .88)) hand.z += d.pull * back; left.position.copy(hand).sub(rest); return pose; };
   const port = (o) => tips[now].localToWorld(o.copy(tips[now].userData.port)); let now = 'pulse';
-  return { laser, dress, gloves, unpack, studio, arms, g, lit, tips, flash, move, port, set(n) { now = n; for (const k in tips) tips[k].visible = k === n; const u = tips[n].userData; laser.visible = !u.real; flash.position.set(0, u.y ?? .014, u.z); flash.material.color.setHex(u.real ? 0xffb35c : 0x9cc6ff); } };
+  return { glass, laser, dress, gloves, unpack, studio, arms, g, lit, tips, flash, move, port, set(n) { now = n; for (const k in tips) tips[k].visible = k === n; const u = tips[n].userData; laser.visible = !u.real; flash.position.set(0, u.y ?? .014, u.z); flash.material.color.setHex(u.real ? 0xffb35c : 0x9cc6ff); } };
 }
 
 const scanMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.BackSide, blending: T.AdditiveBlending, uniforms: { r: { value: 0 }, a: { value: 0 } },
