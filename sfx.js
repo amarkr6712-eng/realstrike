@@ -23,6 +23,9 @@
     growl(a, o, t) { tone(a, o, t, 'sawtooth', 58, 31, .6, .1, 1.7); tone(a, o, t, 'sawtooth', 61, 33, .5, .1, 1.7); hiss(a, o, t, 'bandpass', 420, 90, 2, .9, .12, 1.7); },
     hurt(a, o, t) { tone(a, o, t, 'sine', 130, 40, 1, .002, .3); hiss(a, o, t, 'lowpass', 900, 120, .8, .8, .002, .3); },
     win(a, o, t) { [294, 370, 440, 587, 740].forEach((f, i) => { tone(a, o, t + i * .11, 'sawtooth', f, f, .11, .01, .5); tone(a, o, t + i * .11, 'triangle', f * 2, f * 2, .08, .01, .4); }); },
+    letgo(a, o, t) { tone(a, o, t, 'square', 420, 180, .16, .001, .05); hiss(a, o, t, 'bandpass', 2600, 1500, 4, .8, .001, .07); },
+    fall(a, o, t) { hiss(a, o, t, 'bandpass', 260, 1900, 1.1, 1.1, 1.5, .5); hiss(a, o, t, 'lowpass', 240, 700, .7, .9, 1.4, .5); },
+    land(a, o, t) { tone(a, o, t, 'sine', 110, 32, 1.5, .002, .5); hiss(a, o, t, 'lowpass', 900, 90, .7, 1.4, .002, .5); hiss(a, o, t + .05, 'bandpass', 2400, 700, .8, .4, .02, .7); },
     charge(a, o, t) { tone(a, o, t, 'sawtooth', 120, 720, .1, .4, .25); }
   });
   const pads = {}, LOUD = { gun: 1.7, ping: 3, shield: 3, hurt: 2.6, siren: 1.5, charge: 1.6, win: 1.7, thunder: 1.5 };
@@ -47,7 +50,7 @@
       if (mood > .55 && i % 2) hiss(ac, g, t, 'highpass', 7000, 8000, .6, .13, .001, .04);
       if (mood > .85 && (i === 0 || i === 3 || i === 6 || i === 11)) tone(ac, g, t, 'square', b * (i === 11 ? 8.48 : i === 6 ? 9.5 : 8), b * 8, .1, .01, S * 1.6);
       if (i === 0 && (step >> 4) % 2) for (const m of [4, 4.76, 6]) tone(ac, g, t, 'triangle', b * m, b * m, .1, .5, S * 26); } };
-  setInterval(() => { if (document.hidden) { if (live()) for (const n in bus) bus[n].gain.setTargetAtTime(0, ac.currentTime, .05); return; } bar(); level('music', .17, () => {}, .8); level('hum', Math.min(.5, Object.values(hums).reduce((a, b) => a + b, 0)), hummy, .18); if (tick++ % 4 === 0) level('rain', drip, rainy, .7); }, 110); let drip = 0;
+  setInterval(() => { if (document.hidden) { if (live()) for (const n in bus) bus[n].gain.setTargetAtTime(0, ac.currentTime, .05); return; } bar(); level('music', .17, () => {}, .8); level('hum', Math.min(.95, Object.values(hums).reduce((a, b) => a + b, 0)), hummy, .18); if (tick++ % 4 === 0) level('rain', drip, rainy, .7); }, 110); let drip = 0;
   window.Sfx = { make, live, get ctx() { return ac; }, get out() { return out; },
     play(n) { if (!live()) return; let o = out; const v = LOUD[n]; if (v) { o = pads[n]; if (!o) { o = pads[n] = ac.createGain(); o.gain.value = v; o.connect(out); } } make[n](ac, o, ac.currentTime + .005); },
     fly(level, hz) { if (!live() || !air && level < .02) return; air ||= lay(); const t = ac.currentTime; air.g.gain.setTargetAtTime(level * .9, t, level > .02 ? .04 : .14); air.f.frequency.setTargetAtTime(hz, t, .05); air.o.frequency.setTargetAtTime(hz * .82, t, .05); },
