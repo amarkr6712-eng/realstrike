@@ -1,6 +1,8 @@
 // What this site adds around the game: installing, inviting, and working offline
 {
   const $ = (i) => document.getElementById(i), alone = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // no 3D graphics: say so, instead of loading for ever
+  if (!window.realstrike) { const t = $('btip'); if (t) t.innerHTML = 'This browser cannot show 3D graphics, so the game cannot start. Try the newest Chrome or Safari. <a href="../check.html" style="color:#ffd37a">Check this phone</a>'; }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(e => console.info('Offline copy not set up:', e.message));
   // invite: sends a link that opens the game with the room code filled in
   const code = $('code'), inv = document.createElement('button'); inv.type = 'button'; inv.className = 'ghost'; inv.id = 'invite'; inv.textContent = 'Invite'; code.after(inv);
