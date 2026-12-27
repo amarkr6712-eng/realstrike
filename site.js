@@ -3,9 +3,9 @@
   const io = new IntersectionObserver(es => es.forEach(e => seen.set(e.target, e.isIntersecting))); ['#film', '#pin', '#gun', '#top'].forEach(s => io.observe($(s)));
   const vis = s => seen.get($(s)), pop = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 
-  // ---------- sound (off until asked) ----------
-  let ac = null, on = false; $('#snd').onclick = () => { on = !on; $('#snd').setAttribute('aria-pressed', on); if (on) { ac = ac || new AudioContext(); ac.resume(); bang(.12); } };
-  function bang(len = .15, hz = 1800) { if (!on || !ac) return; const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = hz; g.gain.value = .35; s.connect(f).connect(g).connect(ac.destination); s.start(); }
+  // ---------- sound (sfx.js) ----------
+  $('#snd').onclick = () => { if (Sfx.live()) Sfx.off(); else Sfx.on().then(() => bang(.12)); };
+  function bang(len = .15, hz = 1800) { if (!Sfx.live()) return; const ac = Sfx.ctx, n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = hz; g.gain.value = .7; s.connect(f).connect(g).connect(Sfx.out); s.start(); }
 
   // ---------- reveals, nav, tape ----------
   if (still) $$('.rv').forEach(e => e.classList.add('in')); else { const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }), { rootMargin: '0px 0px -8%' }); $$('.rv').forEach(e => ro.observe(e)); }

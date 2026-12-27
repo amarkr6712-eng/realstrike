@@ -29,9 +29,13 @@
       c.lineJoin = 'round'; for (let i = 0; i < 17; i++) { const a = i / 17 * 6.283 + (i % 3) * .13; let x = hx, y = hy; c.beginPath(); c.moveTo(x, y); for (let j = 1; j < 7; j++) { const r = R * j / 6 * (.6 + (i * 7 % 5) / 10), b = a + Math.sin(i * 5 + j * 2.3) * .045; x = hx + Math.cos(b) * r; y = hy + Math.sin(b) * r; c.lineTo(x, y); } c.strokeStyle = '#0006'; c.lineWidth = 3.5; c.stroke(); c.strokeStyle = '#ffffffb8'; c.lineWidth = 1.1; c.stroke(); }
       for (let k = 1; k < 4; k++) { c.beginPath(); for (let i = 0; i <= 17; i++) { const a = i / 17 * 6.283 + (i % 3) * .13, r = R * k * .085 * (1 + (i % 2) * .3); c.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r); } c.strokeStyle = '#ffffff90'; c.lineWidth = 1.4; c.stroke(); } c.fillStyle = '#060404'; c.beginPath(); c.arc(hx, hy, 17 * u, 0, 7); c.fill();
       for (let i = 0; i < 60; i++) { const a = i * 2.399, r = (.15 + (i * 31 % 50) / 50) * R * 1.2; c.fillStyle = i % 3 ? '#ffb02e' : '#fff'; c.globalAlpha = 1 - q * .7; c.save(); c.translate(hx + Math.cos(a) * r, hy + Math.sin(a) * r + q * q * 150); c.rotate(i + q * 6); const z = 3 + i % 7; c.beginPath(); c.moveTo(-z, z); c.lineTo(z * 1.5, 0); c.lineTo(-z, -z); c.fill(); c.restore(); } c.globalAlpha = 1; if (q < .3) { c.fillStyle = `rgba(255,248,230,${1 - q / .3})`; c.fillRect(0, 0, W, H); } } };
+  // the scroll fires the gun, carries the whistle and lands the hit
+  let was = 0, ready = true, whole = true, hush = 0; const hear = dt => { const v = Math.abs(P - was) / Math.max(dt, .004), up = P > was; was = P; if (P < .045) ready = true; if (P < .72) whole = true;
+    if (up && ready && P > .06) { ready = false; if (P < .6) Sfx.play('shot'); } if (up && whole && P > .8) { whole = false; Sfx.play('hit'); } Sfx.fly(P > .075 && P < .79 ? cl(v / .2) : 0, 3300 - P * 2100 + cl(v, 0, 1) * 700); };
+  $('#hear').onclick = () => Sfx.on().then(() => { if (P < .79) { ready = false; Sfx.play('shot'); } });
   const fit = () => { W = cv.clientWidth; H = cv.clientHeight; const d = Math.min(devicePixelRatio, 2); cv.width = W * d; cv.height = H * d; paint(); }; new ResizeObserver(fit).observe(cv);
   const cue = () => { const i = goal < .2 ? 0 : goal < .46 ? 1 : goal < .76 ? 2 : goal < .82 ? -1 : 3; words.forEach((w, j) => w.classList.toggle('on', i === j)); };
-  const track = () => { const r = sec.getBoundingClientRect(); goal = cl(-r.top / (sec.offsetHeight - innerHeight)); if (still) { P = goal; paint(); } cue(); }; addEventListener('scroll', track, { passive: true }); addEventListener('resize', track); track();
+  const track = () => { const r = sec.getBoundingClientRect(); goal = cl(-r.top / (sec.offsetHeight - innerHeight)); if (still) { P = goal; paint(); hear(.05); clearTimeout(hush); hush = setTimeout(() => Sfx.fly(0, 2000), 120); } $('#hear').classList.toggle('no', goal > .76); cue(); }; addEventListener('scroll', track, { passive: true }); addEventListener('resize', track); track();
 
   // ---------- phone: tap the icon, the game opens ----------
   const home = $('#home'), film = $('#film3'); let open = false, ot = 0, auto = 0; const setOpen = v => { open = v; ot = performance.now(); home.classList.toggle('open', v); home.setAttribute('aria-pressed', v); if (still && v) Film.draw(film, 3, 1.4); }; home.onclick = () => { auto = Infinity; setOpen(!open); };
@@ -58,8 +62,8 @@
 
     // cards and the last scene follow the pointer
     $$('#cards button').forEach(k => { k.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = k.getBoundingClientRect(); k.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5) * -26 + 'px'); k.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5) * -20 + 'px'); }); });
-    let sy = scrollY, vel = 0; const tape = $('#tape').getAnimations()[0], end = $('#end'), app = $('#app');
-    const run = n => { requestAnimationFrame(run); if (document.hidden) return; vel += (cl(Math.abs(scrollY - sy) / 14, 0, 7) - vel) * .1; sy = scrollY; if (tape) tape.playbackRate = 1 + vel; if (bv && Math.abs(goal - P) > .0002) { P += (goal - P) * .16; paint(); } aim(); fly(n);
+    let sy = scrollY, vel = 0, last = 0; const tape = $('#tape').getAnimations()[0], end = $('#end'), app = $('#app');
+    const run = n => { requestAnimationFrame(run); if (document.hidden) return; vel += (cl(Math.abs(scrollY - sy) / 14, 0, 7) - vel) * .1; sy = scrollY; if (tape) tape.playbackRate = 1 + vel; if (bv && Math.abs(goal - P) > .0002) { P += (goal - P) * .16; paint(); hear((n - last) / 1000); } else Sfx.fly(0, 2000); last = n; aim(); fly(n);
       const er = end.getBoundingClientRect(); if (er.top < innerHeight) end.style.setProperty('--e', sm((innerHeight - er.top) / Math.min(innerHeight * .95, er.height)));
       if (hv) { if (n > auto) { setOpen(!open); auto = n + (open ? 9500 : 2600); } if (open && n - ot > 500) Film.draw(film, 3, ((n - ot - 500) / 1000) % 9); } }; requestAnimationFrame(run);
   } else $('#end').style.setProperty('--e', 1);
