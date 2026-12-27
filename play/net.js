@@ -1,9 +1,9 @@
 // Links the phones. The game asks for "room": a list of everyone who has the game open, and the small state each one shares.
-// Messages travel through public relay servers (MQTT over a secure web socket). Two are used at once, so one being down does not matter.
+// Messages travel through public relay servers (MQTT over a secure web socket). Three are used at once, so one being down does not matter; the last one uses the normal web port, which strict Wi-Fi allows.
 // They are free test servers with no guarantee. For a big launch, put your own server's address in RELAYS (or in window.RELAYS).
 {
   const HERE = document.currentScript.src.replace(/[^/]*$/, '');
-  const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], BASE = window.RELAY_TOPIC || 'realstrike-web/v1';
+  const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt'], BASE = window.RELAY_TOPIC || 'realstrike-web/v1';
   const BEAT = 4000, GONE = 20000, FAST = 70, SLOW = 1800, id = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4);
   // locked with a key that ships with the game: it keeps out noise from other users of the relay, it is not a secret. Never share anything private here
   const enc = new TextEncoder(), dec = new TextDecoder(), keys = {}, key = (s) => keys[s] || (keys[s] = (async () => { const raw = await crypto.subtle.digest('SHA-256', enc.encode('realstrike:' + s)); return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); })());
