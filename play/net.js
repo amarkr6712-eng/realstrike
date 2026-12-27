@@ -2,6 +2,7 @@
 // Messages travel through public relay servers (MQTT over a secure web socket). Two are used at once, so one being down does not matter.
 // They are free test servers with no guarantee. For a big launch, put your own server's address in RELAYS (or in window.RELAYS).
 {
+  const HERE = document.currentScript.src.replace(/[^/]*$/, '');
   const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], BASE = window.RELAY_TOPIC || 'realstrike-web/v1';
   const BEAT = 4000, GONE = 20000, FAST = 70, SLOW = 1800, id = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4);
   // locked with a key that ships with the game: it keeps out noise from other users of the relay, it is not a secret. Never share anything private here
@@ -12,7 +13,7 @@
 
   let made = null;
   const start = async () => {
-    if (!window.mqtt) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'mqtt.min.js'; s.onload = ok; s.onerror = () => no(new Error('mqtt.min.js did not load')); document.head.append(s); });
+    if (!window.mqtt) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = HERE + 'mqtt.min.js'; s.onload = ok; s.onerror = () => no(new Error('mqtt.min.js did not load')); document.head.append(s); });
     const mine = {}, peers = new Map(), onP = [], onC = []; let n = Date.now(), up = false, inRoom = '', tFast = 0, tSlow = 0, lastSlow = 0, bell = 0, left = [];
     const ring = () => { if (bell) return; bell = setTimeout(() => { bell = 0; const c = { left, joined: [] }; left = []; for (const f of onP) try { f(c); } catch (e) { console.warn(e); } }, 0); };
     const links = RELAYS.map(url => { const c = mqtt.connect(url, { clientId: 'rs-' + id + Math.random().toString(36).slice(2, 6), clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 9000 });
