@@ -9,6 +9,7 @@ CH = {
   ('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'three.min.js'),
   ('<script src="world.js" onload="bootStep()"></script>', '<script src="net.js"></script>\n<script src="world.js" onload="bootStep()"></script>'),
   ('<script src="team.js" onload="bootStep()"></script>', '<script src="team.js" onload="bootStep()"></script>\n<script src="port.js"></script>'),
+  ('<script src="squad.js"></script>', '<script src="squad.js"></script><script src="voice.js"></script>'),
   ('The Claude app blocks the camera. Open the link in Chrome (Android) or Safari (iPhone).', 'Instagram and other apps can block the camera. Open the link in Chrome (Android) or Safari (iPhone).'),
   ('allow Camera for claude.ai.', 'allow Camera for this site.')],
  'team.js': [

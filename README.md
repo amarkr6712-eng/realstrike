@@ -17,6 +17,7 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` through any web
 The game's own files, plus:
 
 - `net.js`: links the phones through public MQTT relays. They are free test servers with no guarantee; change `RELAYS` for a bigger launch
+- `voice.js`: team voice chat in Last Strike duo and squad (WebRTC, with the relays as the second way)
 - `port.js`: invite and install buttons
 
 To update the game: copy its new files into `play/`, then run `python3 tools/port.py`. After any update, raise the number in `V` in `sw.js`.
