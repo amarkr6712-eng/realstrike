@@ -296,7 +296,7 @@ window.duel = {
   soloOn() { solo = true; people = []; load(() => {}).then(() => { if (solo) watch(); }).catch(e => console.info('No body effects:', e.message)); }, myId: () => F().pid, soloOff() { wipeGlow(); if (solo) { solo = false; seeing = false; } },
   soloShot() { if (!solo || !fresh()) return false; const t = aim(); if (t) strike(t, 0); return !!t; }, soloDraw(raw, W, H) { onBody(raw, W, H); },
   zoom(z) { const r = z / Zc; if (Math.abs(r - 1) < 1e-4) return 1; Zc = z; for (const p of people) grow(p, r); if (body) { body.mx = CW / 2 + (body.mx - CW / 2) * r; body.hx = CW / 2 + (body.hx - CW / 2) * r; body.my = CH / 2 + (body.my - CH / 2) * r; body.hy = CH / 2 + (body.hy - CH / 2) * r; body.len *= r; } return r; },
-  net: { inviteTo, link, get room() { return room; }, get state() { return linked; }, crowd, portrait, cleanName, openPals, hasPals: () => { const on = crowd(); return F().pals.some(a => on.has(a.id)); }, uninvite() { call4 = null; if (room) room.presence({ iv: null }).catch(() => {}); } },
+  net: { inviteTo, request, befriend, asks: () => [...asks], link, get room() { return room; }, get state() { return linked; }, crowd, portrait, cleanName, openPals, hasPals: () => { const on = crowd(); return F().pals.some(a => on.has(a.id)); }, uninvite() { call4 = null; if (room) room.presence({ iv: null }).catch(() => {}); } },
   open, meet, leave() { trying++; wipeGlow(); dropOut(); state = 'lobby'; G.uncheer(); ['rooms', 'lobby', 'scan', 'out', 'final', 'round', 'camhelp'].forEach(i => show(i, false)); $('versus').hidden = true; },
   lock(jx, jy) { target = aim(jx, jy); return fresh() && target && target.who && !covered(target.who) && (practice || enemy(target.who) && target.who.p.hp !== 0) ? target : null; },
   shot() {
