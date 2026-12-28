@@ -10,7 +10,7 @@
   const lock = async (s, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(s), enc.encode(JSON.stringify(o)))), b = new Uint8Array(20 + d.length); new DataView(b.buffer).setFloat64(0, o.n); b.set(iv, 8); b.set(d, 20); return b; };
   const unlock = async (s, b) => JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(8, 20) }, await key(s), b.slice(20))));
   // fast battle data: only the phones in the same match need it, so it stays out of the lobby
-  const HEAVY = ['x', 'xe', 'xb'], light = (p) => { const o = {}; for (const k in p) if (!HEAVY.includes(k)) o[k] = p[k]; return o; };
+  const HEAVY = ['x', 'xe', 'xb'], light = (p) => { const o = {}; for (const k in p) if (!HEAVY.includes(k)) o[k] = p[k]; return o; }, near = (p) => { if (!p.jg) return p; const { jg, ...o } = p; return o; }; // jg, the open places of a match, is only for people outside it
   const okRoom = (c) => typeof c === 'string' && /^[A-Z2-9]{4}$/.test(c);
 
   let made = null;
@@ -31,7 +31,7 @@
     async function put(topic, s, o, only) { o.l = links.reduce((a, c, i) => a | (c.connected ? 1 << i : 0), 0); const b = await lock(s, o); links.forEach((c, i) => { if (c.connected && (!only || only & 1 << i)) c.publish(topic, b, { qos: 0 }); }); }
     // which relays a match uses: two that everyone in it is connected to, or all of them when there are no two
     const lanes = () => { let all = links.reduce((a, c, i) => a | (c.connected ? 1 << i : 0), 0); for (const q of peers.values()) if (q.p.rc === inRoom) all &= q.l; const l = links.map((c, i) => 1 << i).filter(b => all & b); return l.length >= 2 ? l[0] | l[1] : 0; };
-    const sendRoom = () => { tFast = 0; if (inRoom) put(`${BASE}/room/${inRoom}/${id}`, inRoom, { n: ++n, p: mine }, lanes()); }, sendLobby = () => { tSlow = 0; lastSlow = performance.now(); put(`${BASE}/lobby/${id}`, 'lobby', { n: ++n, p: light(mine) }); };
+    const sendRoom = () => { tFast = 0; if (inRoom) put(`${BASE}/room/${inRoom}/${id}`, inRoom, { n: ++n, p: near(mine) }, lanes()); }, sendLobby = () => { tSlow = 0; lastSlow = performance.now(); put(`${BASE}/lobby/${id}`, 'lobby', { n: ++n, p: light(mine) }); };
     function tell(now, quiet) { if (inRoom && !tFast) tFast = setTimeout(sendRoom, FAST); if (now) { clearTimeout(tSlow); sendLobby(); } else if (!tSlow && !quiet) tSlow = setTimeout(sendLobby, Math.max(60, SLOW - (performance.now() - lastSlow))); }
     function follow() { const c = okRoom(mine.rc) ? mine.rc : ''; if (c === inRoom) return false; for (const l of links) { if (inRoom) l.unsubscribe(`${BASE}/room/${inRoom}/+`); if (c && l.connected) l.subscribe(`${BASE}/room/${c}/+`); } inRoom = c; return true; }
     setInterval(() => { const t = performance.now(); if (t - lastSlow > BEAT) tell(true); if (inRoom && !tFast) tFast = setTimeout(sendRoom, FAST); let any = false; for (const [k, q] of peers) if (t - q.at > GONE) { peers.delete(k); left.push({ peer: k }); any = true; } if (any) ring(); }, 2000);

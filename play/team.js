@@ -289,6 +289,7 @@ function onBody(raw, W, H) {
 }
 function strike(t, d) { if (t.z === 'head' && d) G.count('h'); G.mark(false); snd.hit(t.z === 'head'); const w = G.cam.position.clone().addScaledVector(G.D3, 2.4); G.sparks(w, 18, 0xffb45c, 2.2, .4); G.sparks(w, 8, 0xffffff, 1.2, .25); G.puff(w, 0xffd9a0, .08, .5, .16, 1); if (d) G.num(w, Math.round(d), t.z === 'head' ? '#ffd37a' : '#ffffff', true); G.buzz(14); impact(t); }
 window.duel = {
+  online: () => room ? crowd().size + 1 : 0,
   friends: () => { const on = crowd(); return F().pals.map(p => { const x = on.get(p.id); return { id: p.id, n: x ? x.n : p.n, on: !!x, busy: x ? x.busy : '' }; }).sort((a, b) => b.on - a.on); }, pals: (add) => { openPals(); if (add && !G.touch) setTimeout(() => $('fq').focus(), 200); }, line: (to, i) => { if (!room) { toast('Not connected right now'); return false; } if (line4 && Date.now() - line4.k < 1500) { toast('Wait a moment before the next message'); return false; } line4 = { to, i, k: Date.now() }; shareMe(); return true; },
   // drone battle through the camera: people in view aren't targets, but shots that land on them still show
   soloOn() { solo = true; people = []; load(() => {}).then(() => { if (solo) watch(); }).catch(e => console.info('No body effects:', e.message)); }, myId: () => F().pid, soloOff() { wipeGlow(); if (solo) { solo = false; seeing = false; } },
