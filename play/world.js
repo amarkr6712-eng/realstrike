@@ -80,15 +80,15 @@ function makeDrone(kind) {
 // ---------- blaster, held in view ----------
 // dmg: against drones. team: against players, by where the shot lands. mag: rounds before a reload (energy blasters heat up instead)
 const GUNS = {
-  pistol: { name: 'Bijli', note: 'Pistol', dmg: 26, rate: 4.2, mag: 12, reload: 1.5, rays: 1, spread: .004, kick: 1, size: .015, team: [32, 18, 11], snd: [2600, 190, .13, .5] },
-  smg: { name: 'Cobra', note: 'SMG, very fast', dmg: 10, rate: 13, mag: 30, reload: 2, rays: 1, spread: .016, kick: .5, size: .012, team: [12, 7, 5], snd: [3400, 210, .08, .36] },
-  ak: { name: 'Tufan 47', note: 'Heavy rifle, big kick', dmg: 21, rate: 8.6, mag: 30, reload: 2.4, rays: 1, spread: .014, kick: 1.35, size: .017, team: [24, 13, 8], snd: [1700, 130, .17, .6] },
-  rifle: { name: 'Rakshak', note: 'Assault rifle, accurate', dmg: 16, rate: 10, mag: 30, reload: 2.2, rays: 1, spread: .006, kick: .8, size: .015, team: [19, 10, 7], snd: [2300, 160, .13, .48] },
-  shotgun: { name: 'Dhamaka', note: 'Shotgun, close range', dmg: 13, rate: 1.4, mag: 6, reload: 2.3, rays: 9, spread: .06, kick: 2.6, size: .012, team: [52, 46, 26], close: true, snd: [1100, 95, .32, .9] },
-  sniper: { name: 'Baaz', note: 'Sniper, one big shot', dmg: 130, rate: .8, mag: 5, reload: 2.8, rays: 1, spread: 0, kick: 3, size: .024, pierce: true, team: [95, 62, 38], snd: [1500, 80, .5, .9] },
-  pulse: { name: 'Pulse', note: 'Laser, no reload', dmg: 12, rate: 8.5, heat: 5.6, rays: 1, spread: .004, kick: .6, size: .019, team: [15, 9, 6] },
-  scatter: { name: 'Scatter', note: 'Laser, wide', dmg: 10, rate: 2, heat: 19, rays: 8, spread: .055, kick: 1.6, size: .014, team: [38, 34, 20], close: true },
-  rail: { name: 'Rail', note: 'Laser, goes through', dmg: 96, rate: 1.15, heat: 27, rays: 1, spread: 0, kick: 2.3, size: .036, pierce: true, team: [90, 55, 34] }
+  pistol: { name: 'Bijli', note: 'Pistol', ff: 45, headx: 2.5, far: 29, dmg: 26, rate: 4.2, mag: 12, reload: 1.5, rays: 1, spread: .004, kick: 1, size: .015, team: [32, 18, 11], snd: [2600, 190, .13, .5] },
+  smg: { name: 'Cobra', note: 'SMG, very fast', ff: 48, headx: 2, far: 24, dmg: 10, rate: 13, mag: 30, reload: 2, rays: 1, spread: .016, kick: .5, size: .012, team: [12, 7, 5], snd: [3400, 210, .08, .36] },
+  ak: { name: 'Tufan 47', note: 'Heavy rifle, big kick', ff: 61, headx: 2, far: 72, dmg: 21, rate: 8.6, mag: 30, reload: 2.4, rays: 1, spread: .014, kick: 1.35, size: .017, team: [24, 13, 8], snd: [1700, 130, .17, .6] },
+  rifle: { name: 'Rakshak', note: 'Assault rifle, accurate', ff: 53, headx: 2, far: 79, dmg: 16, rate: 10, mag: 30, reload: 2.2, rays: 1, spread: .006, kick: .8, size: .015, team: [19, 10, 7], snd: [2300, 160, .13, .48] },
+  shotgun: { name: 'Dhamaka', note: 'Shotgun, close range', ff: 94, headx: 1.5, far: 15, dmg: 13, rate: 1.4, mag: 6, reload: 2.3, rays: 9, spread: .06, kick: 2.6, size: .012, team: [52, 46, 26], close: true, snd: [1100, 95, .32, .9] },
+  sniper: { name: 'Baaz', note: 'Sniper, one big shot', ff: 90, headx: 3, far: 200, dmg: 130, rate: .8, mag: 5, reload: 2.8, rays: 1, spread: 0, kick: 3, size: .024, pierce: true, team: [95, 62, 38], snd: [1500, 80, .5, .9] },
+  pulse: { name: 'Pulse', note: 'Laser, no reload', ff: 48, headx: 2, far: 45, dmg: 12, rate: 8.5, heat: 5.6, rays: 1, spread: .004, kick: .6, size: .019, team: [15, 9, 6] },
+  scatter: { name: 'Scatter', note: 'Laser, wide', ff: 97, headx: 1.5, far: 14, dmg: 10, rate: 2, heat: 19, rays: 8, spread: .055, kick: 1.6, size: .014, team: [38, 34, 20], close: true },
+  rail: { name: 'Rail', note: 'Laser, goes through', ff: 85, headx: 2.4, far: 120, dmg: 96, rate: 1.15, heat: 27, rays: 1, spread: 0, kick: 2.3, size: .036, pierce: true, team: [90, 55, 34] }
 };
 const HEADSHOT = 10; for (const n in GUNS) GUNS[n].team[0] *= HEADSHOT; // a hit on the head does ten times the gun's old head damage
 // painted metal that has been used: mottled paint, grime, fine scratches and a dull, uneven shine
