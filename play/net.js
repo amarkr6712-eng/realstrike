@@ -3,12 +3,14 @@
 // They are free test servers with no guarantee. For a big launch, put your own server's address in RELAYS (or in window.RELAYS).
 {
   const HERE = document.currentScript.src.replace(/[^/]*$/, '');
-  const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt'], BASE = window.RELAY_TOPIC || 'realstrike-web/v1';
+  const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt'], BASE = window.RELAY_TOPIC || 'realstrike-web/v2';
   const BEAT = 4000, GONE = 20000, FAST = 70, SLOW = 1800, id = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4);
   // locked with a key that ships with the game: it keeps out noise from other users of the relay, it is not a secret. Never share anything private here
   const enc = new TextEncoder(), dec = new TextDecoder(), keys = {}, key = (s) => keys[s] || (keys[s] = (async () => { const raw = await crypto.subtle.digest('SHA-256', enc.encode('realstrike:' + s)); return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); })());
-  const lock = async (s, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(s), enc.encode(JSON.stringify(o)))), b = new Uint8Array(12 + d.length); b.set(iv); b.set(d, 12); return b; };
-  const unlock = async (s, b) => JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, await key(s), b.slice(12))));
+  const lock = async (s, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(s), enc.encode(JSON.stringify(o)))), b = new Uint8Array(20 + d.length); new DataView(b.buffer).setFloat64(0, o.n); b.set(iv, 8); b.set(d, 20); return b; };
+  const unlock = async (s, b) => JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(8, 20) }, await key(s), b.slice(20))));
+  // fast battle data: only the phones in the same match need it, so it stays out of the lobby
+  const HEAVY = ['x', 'xe', 'xb'], light = (p) => { const o = {}; for (const k in p) if (!HEAVY.includes(k)) o[k] = p[k]; return o; };
   const okRoom = (c) => typeof c === 'string' && /^[A-Z2-9]{4}$/.test(c);
 
   let made = null;
@@ -18,22 +20,26 @@
     const ring = () => { if (bell) return; bell = setTimeout(() => { bell = 0; const c = { left, joined: [] }; left = []; for (const f of onP) try { f(c); } catch (e) { console.warn(e); } }, 0); };
     const links = RELAYS.map(url => { const c = mqtt.connect(url, { clientId: 'rs-' + id + Math.random().toString(36).slice(2, 6), clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 9000 });
       c.on('connect', () => { c.subscribe(`${BASE}/lobby/+`); if (inRoom) c.subscribe(`${BASE}/room/${inRoom}/+`); state(); tell(true); }); for (const e of ['close', 'offline']) c.on(e, state); c.on('error', () => {}); c.on('message', hear); return c; });
-    function state() { const v = links.some(c => c.connected); if (v === up) return; up = v; for (const f of onC) f(v); }
-    async function hear(topic, data) { const t = topic.slice(BASE.length + 1).split('/'), who = t[t.length - 1], room = t[0] === 'room' ? t[1] : ''; if (who === id || !/^[a-z0-9]{8,24}$/.test(who) || data.length > 6000 || (room && room !== inRoom)) return;
-      let m; try { m = await unlock(room || 'lobby', new Uint8Array(data)); } catch { return; } const q = peers.get(who); if (!m || typeof m !== 'object' || !(m.n > (q ? q.n : 0)) || (room && room !== inRoom)) return;
+    function state() { const v = links.some(c => c.connected); if (v) tell(true); if (v === up) return; up = v; for (const f of onC) f(v); }
+    async function hear(topic, data) { const t = topic.slice(BASE.length + 1).split('/'), who = t[t.length - 1], room = t[0] === 'room' ? t[1] : ''; if (who === id || !/^[a-z0-9]{8,24}$/.test(who) || data.length > 9000 || data.length < 40 || (room && room !== inRoom)) return;
+      const raw = new Uint8Array(data), num = new DataView(raw.buffer, raw.byteOffset).getFloat64(0), had = peers.get(who); if (had && !(num > had.n)) return; // the same message came in through another relay
+      let m; try { m = await unlock(room || 'lobby', raw); } catch { return; } const q = peers.get(who); if (!m || typeof m !== 'object' || !(m.n > (q ? q.n : 0)) || (room && room !== inRoom)) return;
       if (m.bye) { if (q) { peers.delete(who); left.push({ peer: who }); ring(); } return; } if (!m.p || typeof m.p !== 'object') return;
       // someone sharing my room is followed there; the slower lobby copy must not overwrite it
-      peers.set(who, { n: m.n, at: performance.now(), p: m.p }); if (!q || JSON.stringify(q.p) !== JSON.stringify(m.p)) ring(); if (!q) tell(); }
-    async function put(topic, s, o) { const b = await lock(s, o); for (const c of links) if (c.connected) c.publish(topic, b, { qos: 0 }); }
-    const sendRoom = () => { tFast = 0; if (inRoom) put(`${BASE}/room/${inRoom}/${id}`, inRoom, { n: ++n, p: mine }); }, sendLobby = () => { tSlow = 0; lastSlow = performance.now(); put(`${BASE}/lobby/${id}`, 'lobby', { n: ++n, p: mine }); };
-    function tell(now) { if (inRoom && !tFast) tFast = setTimeout(sendRoom, FAST); if (now) { clearTimeout(tSlow); sendLobby(); } else if (!tSlow) tSlow = setTimeout(sendLobby, Math.max(60, SLOW - (performance.now() - lastSlow))); }
+      const L = Number.isInteger(m.l) ? m.l : q ? q.l : 0, t0 = performance.now(); if (!room && inRoom && q && q.room && t0 - q.room < 3000 && m.p.rc === inRoom) { q.n = m.n; q.at = t0; q.l = L; return; }
+      peers.set(who, { n: m.n, at: t0, p: m.p, l: L, room: room ? t0 : 0 }); if (room || !q || JSON.stringify(q.p) !== JSON.stringify(m.p)) ring(); if (!q) tell(); }
+    async function put(topic, s, o, only) { o.l = links.reduce((a, c, i) => a | (c.connected ? 1 << i : 0), 0); const b = await lock(s, o); links.forEach((c, i) => { if (c.connected && (!only || only & 1 << i)) c.publish(topic, b, { qos: 0 }); }); }
+    // which relays a match uses: two that everyone in it is connected to, or all of them when there are no two
+    const lanes = () => { let all = links.reduce((a, c, i) => a | (c.connected ? 1 << i : 0), 0); for (const q of peers.values()) if (q.p.rc === inRoom) all &= q.l; const l = links.map((c, i) => 1 << i).filter(b => all & b); return l.length >= 2 ? l[0] | l[1] : 0; };
+    const sendRoom = () => { tFast = 0; if (inRoom) put(`${BASE}/room/${inRoom}/${id}`, inRoom, { n: ++n, p: mine }, lanes()); }, sendLobby = () => { tSlow = 0; lastSlow = performance.now(); put(`${BASE}/lobby/${id}`, 'lobby', { n: ++n, p: light(mine) }); };
+    function tell(now, quiet) { if (inRoom && !tFast) tFast = setTimeout(sendRoom, FAST); if (now) { clearTimeout(tSlow); sendLobby(); } else if (!tSlow && !quiet) tSlow = setTimeout(sendLobby, Math.max(60, SLOW - (performance.now() - lastSlow))); }
     function follow() { const c = okRoom(mine.rc) ? mine.rc : ''; if (c === inRoom) return false; for (const l of links) { if (inRoom) l.unsubscribe(`${BASE}/room/${inRoom}/+`); if (c && l.connected) l.subscribe(`${BASE}/room/${c}/+`); } inRoom = c; return true; }
     setInterval(() => { const t = performance.now(); if (t - lastSlow > BEAT) tell(true); if (inRoom && !tFast) tFast = setTimeout(sendRoom, FAST); let any = false; for (const [k, q] of peers) if (t - q.at > GONE) { peers.delete(k); left.push({ peer: k }); any = true; } if (any) ring(); }, 2000);
     // a phone that was asleep hears nothing for a while: give everyone time to speak again before calling them gone
     document.addEventListener('visibilitychange', () => { if (document.hidden) return; for (const q of peers.values()) q.at = performance.now(); for (const c of links) if (!c.connected) c.reconnect(); tell(true); });
     const bye = () => { const m = { n: ++n, bye: 1 }; put(`${BASE}/lobby/${id}`, 'lobby', m); if (inRoom) put(`${BASE}/room/${inRoom}/${id}`, inRoom, m); }; addEventListener('pagehide', bye);
     return { peers: () => [{ peer: id, kind: 'viewer', sameTab: true, presence: mine }, ...[...peers].map(([k, q]) => ({ peer: k, kind: 'viewer', sameTab: false, presence: q.p }))],
-      presence: async (o) => { for (const k in o) if (o[k] === null || o[k] === undefined) delete mine[k]; else mine[k] = o[k]; const moved = follow(); tell(moved); }, onPeers: (f) => { onP.push(f); ring(); }, onConnection: (f) => { onC.push(f); f(up); }, relays: () => links.map((c, i) => [RELAYS[i], c.connected]) };
+      presence: async (o) => { const quiet = !!inRoom && Object.keys(o).every(k => HEAVY.includes(k)); for (const k in o) if (o[k] === null || o[k] === undefined) delete mine[k]; else mine[k] = o[k]; const moved = follow(); tell(moved, quiet); }, onPeers: (f) => { onP.push(f); ring(); }, onConnection: (f) => { onC.push(f); f(up); }, relays: () => links.map((c, i) => [RELAYS[i], c.connected]) };
   };
   window.claude = { use: async (what) => what === 'room' ? (made || (made = start().catch(e => { made = null; throw e; }))) : null };
 }

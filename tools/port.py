@@ -16,6 +16,11 @@ CH = {
   ('No live link here. Invite friends from the Share menu, and sign in to Claude.', 'Not connected. Check your internet, then open this screen again.'),
   ('Joining needs the live link. Open the game from an invite, signed in to Claude.', 'Not connected. Check your internet, then try again.'),
   ('Not connected. To find friends, open the game from an invite and sign in to Claude.', 'Not connected. Check your internet.')],
+ 'squad.js': [
+  ('Joining needs the live link. Open the game from an invite, signed in to Claude.', 'Not connected. Check your internet, then try again.'),
+  ('Not connected. Open the game signed in to Claude to meet real players.', 'Not connected. Check your internet to meet real players.'),
+  ('Not connected. Open the game from an invite, signed in to Claude.', 'Not connected. Check your internet.'),
+  ('Not connected. Real matches need the live link: open the game signed in to Claude.', 'Not connected. Check your internet.')],
  'eyes.js': [('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js', 'tf.min.js')]}
 for f, l in CH.items():
     s = (P / f).read_text()
@@ -28,4 +33,6 @@ for f in P.glob('*.*'):
         for n, line in enumerate(f.read_text().split('\n'), 1):
             i = line.lower().find('claude.ai'); j = line.lower().find('sign in to claude')
             if max(i, j) >= 0: print('still mentions Claude:', f.name, n, line[max(0, max(i, j) - 60):max(i, j) + 40])
+        k = line.find('signed in to Claude')
+        if k >= 0: print('still mentions Claude:', f.name, n, line[max(0, k - 60):k + 40])
 print('done')

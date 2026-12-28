@@ -9,7 +9,7 @@
 
   // ---------- reveals, nav, tape ----------
   if (still) $$('.rv').forEach(e => e.classList.add('in')); else { const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }), { rootMargin: '0px 0px -8%' }); $$('.rv').forEach(e => ro.observe(e)); }
-  const tp = ['Team battle', 'Tufan 47', 'Chakravyuh', 'Cobra', 'Drone battle', 'Baaz', 'Practice room', 'Dhamaka', 'Rakshak', 'Bijli', 'Warden']; $('#tape').innerHTML = [...tp, ...tp].map(x => `<span class="big">${x}</span>`).join('');
+  const tp = ['Last Strike', 'Team battle', 'Tufan 47', 'Chakravyuh', 'Cobra', 'Drone battle', 'Baaz', 'Practice room', 'Dhamaka', 'Rakshak', 'Bijli', 'Warden']; $('#tape').innerHTML = [...tp, ...tp].map(x => `<span class="big">${x}</span>`).join('');
 
   // ---------- how to play ----------
   const how = $('#how'), steps = $$('#steps>div'), N = steps.length; $('#dots').innerHTML = steps.map((s, i) => `<button aria-label="Step ${i + 1}: ${s.querySelector('h3').textContent}"><i></i></button>`).join('');
@@ -32,7 +32,7 @@
   let g3 = null; if (still) { const d = () => { Film.draw($('#film'), 3, 1.4); step = -1; scr(); }; Promise.all([document.fonts.ready, ...Film.imgs.map(i => i.decode().catch(() => 0))]).then(d); }
 
   // ---------- modes ----------
-  const M = [['team', 'Team battle', '2 to 6 players', 'Blue against Red, up to 3 a side. Three rounds of 5 minutes, and two wins take the match. Your whole team shares 3 grenades.'], ['ffa', 'Chakravyuh', '2 to 20 players', 'No teams. Everyone is an enemy. First to 10 kills in 10 minutes.'], ['drone', 'Drone battle', 'Solo', 'Drones fly into your real room. Survive 6 waves, pick an upgrade after each, then face the Warden.'], ['practice', 'Practice room', 'Solo, no camera', 'Armed robots on a rooftop shoot back. No time limit.']];
+  const M = [['br', 'Last Strike', 'Up to 20 players, no camera', 'Solo, duo or squad. Drones drop you over Kaalgarh, you search the houses for guns, and the last one standing wins. Computer players fill the empty places.'], ['team', 'Team battle', '2 to 6 players', 'Blue against Red, up to 3 a side. Three rounds of 5 minutes, and two wins take the match. Your whole team shares 3 grenades.'], ['ffa', 'Chakravyuh', '2 to 20 players', 'No teams. Everyone is an enemy. First to 10 kills in 10 minutes.'], ['drone', 'Drone battle', 'Solo', 'Drones fly into your real room. Survive 6 waves, pick an upgrade after each, then face the Warden.'], ['practice', 'Practice room', 'Solo, no camera', 'Armed robots on a rooftop shoot back. No time limit.']];
   $('#cards').innerHTML = M.map((m, i) => `<button aria-expanded="${!i}"><img src="mode-${m[0]}.jpg" alt="" loading="lazy"><span><h3>${m[1]}</h3><em><b>${m[2]}</b>${m[3]}</em></span></button>`).join('');
   const cards = $$('#cards button'), open = b => cards.forEach(c => c.setAttribute('aria-expanded', c === b)); cards.forEach(b => { b.onclick = () => open(b); b.onpointerenter = e => { if (e.pointerType === 'mouse') open(b); }; });
 
