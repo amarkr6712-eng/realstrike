@@ -225,7 +225,7 @@ function sync() { // read what every other phone says about itself
   for (const q of others()) { if (q.p.gi !== game.id) continue;
     if (enemy(q) && q.p.h && q.p.h.g === game.id && Array.isArray(q.p.h.l)) for (const h of q.p.h.l.slice(-16)) { if (!Array.isArray(h) || !(h[0] > (seen[q.peer] || 0))) continue; seen[q.peer] = +h[0]; if (h[1] === id) struck(num(h[2], 0, 2000), q, String(h[3] || '')); }
     used[q.peer] = { t: q.p.t, n: num(q.p.u, 0, 9) }; const sk = num(q.p.sk, 0, 9); if (sk > (puffsSeen[q.peer] || 0)) { puffsSeen[q.peer] = sk; smoked[q.peer] = performance.now() + 7500; if (enemy(q)) { const f = () => { const p = people.find(p => (p.who || (p.who = identify(p))) && p.who.peer === q.peer); return p && fresh() ? spot(p) : null; }; G.smoke((f() || spot(null)).p, .6, 7.5, f); } else G.toast(nameOf(q) + ' is behind smoke'); }
-    const o = num(q.p.o, 0, 999); const was = outs[q.peer] || 0; outs[q.peer] = o; if (o > was) { const by = all().find(x => x.peer === q.p.by); if (q.p.by === id) { S.score++; G.count('k'); G.earn(30); say({ k: S.score, mk: (me.mk || 0) + 1 }); call('You killed ' + nameOf(q), 1.8); G.mark(true); snd.boom(0, true); G.buzz([40, 40, 90]); } G.feed(by ? nameOf(by) : 'Someone', nameOf(q), q.p.bw, ffa ? (q.p.by === id ? 'blue' : 'red') : TEAM[1 - q.p.t], side(q), q.p.by === id); } }
+    const o = num(q.p.o, 0, 999); const was = outs[q.peer] || 0; outs[q.peer] = o; if (o > was) { const by = all().find(x => x.peer === q.p.by); if (q.p.by === id) { S.score++; G.count('k'); G.earn(30); say({ k: S.score, mk: (me.mk || 0) + 1 }); G.badge('kill', nameOf(q)); G.mark(true); snd.boom(0, true); G.buzz([40, 40, 90]); } G.feed(by ? nameOf(by) : 'Someone', nameOf(q), q.p.bw, ffa ? (q.p.by === id ? 'blue' : 'red') : TEAM[1 - q.p.t], side(q), q.p.by === id); } }
   score();
 }
 // where a person in the picture stands in the 3D view, so blasts and smoke land on them
@@ -298,7 +298,7 @@ window.duel = {
   shot() {
     if (state !== 'live') return false; const j = () => (Math.random() - .5) * S.bloom * G.H * .022, t = this.lock(j(), j()); if (!target) { if (blockAt) call('Behind cover', .6); missed(); return false; } if (target.who && !practice && !enemy(target.who)) { call('Teammate', .5); return false; } if (covered(target.who)) { call('Hidden in smoke', .6); missed(); return false; } if (!t) return false;
     const gun = G.GUNS[G.save.gun]; let d = gun.team[PART[t.z]]; if (gun.close) d = Math.max(5, d * clamp(1.45 - t.p.far * .2, .2, 1)); d = Math.round(d * 10) / 10; strike(t, d);
-    if (practice) { if (dummy.p.hp <= 0) return true; dummy.p.hp -= d; if (dummy.p.hp <= 0) { dummy.p.hp = 0; S.score++; G.count('k'); G.earn(5); say({ k: S.score }); score(); G.feed(G.myName(), 'Practice target', G.save.gun, TEAM[me.t], TEAM[1 - me.t], true); call('Target down', 1); G.mark(true); snd.boom(0, true); G.buzz([40, 40, 90]); setTimeout(() => dummy.p.hp = 100, 900); } return true; }
+    if (practice) { if (dummy.p.hp <= 0) return true; dummy.p.hp -= d; if (dummy.p.hp <= 0) { dummy.p.hp = 0; S.score++; G.count('k'); G.earn(5); say({ k: S.score }); score(); G.feed(G.myName(), 'Practice target', G.save.gun, TEAM[me.t], TEAM[1 - me.t], true); G.badge('kill', 'Practice target'); G.mark(true); snd.boom(0, true); G.buzz([40, 40, 90]); setTimeout(() => dummy.p.hp = 100, 900); } return true; }
     send(t.who.peer, d, G.save.gun); return true;
   },
   // three throws per team per match, shared: every phone says how many it has used
